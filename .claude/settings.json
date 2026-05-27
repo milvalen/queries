@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "fp=$(jq -r '.tool_input.file_path // \"\"'); echo \"$fp\" | grep -qE '(^|/)\\\\.env($|\\.)' && echo '{\"continue\": false, \"stopReason\": \"Blocked: Reading .env files is not allowed\"}' || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // \"\"'); echo \"$cmd\" | grep -qE '(^|[[:space:]/])\\.env([[:space:].]|$)' && echo '{\"continue\": false, \"stopReason\": \"Blocked: Accessing .env files via bash is not allowed\"}' || true"
+          }
+        ]
+      }
+    ]
+  }
+}
